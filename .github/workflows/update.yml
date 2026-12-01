@@ -1,0 +1,33 @@
+name: 更新個股行事曆
+
+on:
+  schedule:
+    - cron: "30 22 * * *"   # 每天台灣時間 06:30
+  workflow_dispatch:
+  push:
+    paths: ["stocks.txt", "stock_calendar.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas lxml
+      - run: python3 stock_calendar.py -o docs/stock_events.ics
+      - name: 有變動才提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/stock_events.ics
+          # 只有 DTSTAMP 變動不算變動
+          if git diff --cached -U0 | grep -E '^[+-][^+-]' | grep -vq 'DTSTAMP'; then
+            git commit -m "更新行事曆 $(date -u +%F)" && git push
+          else
+            echo "沒有新事件"
+          fi
