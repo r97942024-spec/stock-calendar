@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-calendar
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,7 +31,8 @@ jobs:
           git add docs/stock_events.ics
           # 只有 DTSTAMP 變動不算變動
           if git diff --cached -U0 | grep -E '^[+-][^+-]' | grep -vq 'DTSTAMP'; then
-            git commit -m "更新行事曆 $(date -u +%F)" && git push
+            git commit -m "更新行事曆 $(date -u +%F)"
+            git pull --rebase origin main && git push
           else
             echo "沒有新事件"
           fi

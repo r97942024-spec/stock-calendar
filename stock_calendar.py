@@ -44,7 +44,7 @@ MARKETS = ("sii", "otc")  # 上市、上櫃
 
 
 # ---------- 抓資料 ----------
-def http(url, data=None, retries=3):
+def http(url, data=None, retries=5):
     body = urllib.parse.urlencode(data).encode() if data else None
     for i in range(retries):
         try:
